@@ -1,0 +1,301 @@
+{
+  "version": "1.0.0",
+  "metadata": {
+    "title": "EarthPulse Lifestyle Emission Factors Database",
+    "updated": "2024",
+    "primarySources": [
+      {
+        "name": "India Central Electricity Authority (CEA)",
+        "report": "CO2 Baseline Database for the Indian Power Sector, User Guide Version 19.0 (2023)",
+        "scope": "Grid Electricity Emission Factor for India (weighted average: 0.716 kg CO2e/kWh)"
+      },
+      {
+        "name": "UK Department for Environment, Food & Rural Affairs (DEFRA)",
+        "report": "Government Greenhouse Gas Conversion Factors for Company Reporting (2023)",
+        "scope": "Passenger Transport, Rail, Flights, Digital Streaming, and Food Production"
+      },
+      {
+        "name": "Intergovernmental Panel on Climate Change (IPCC)",
+        "report": "Sixth Assessment Report (AR6) Working Group III: Mitigation of Climate Change (2022)",
+        "scope": "Dietary carbon intensities, enteric fermentation, and land use change"
+      },
+      {
+        "name": "United States Environmental Protection Agency (US EPA)",
+        "report": "GHG Equivalencies Calculator & eGRID2022 Summary Tables",
+        "scope": "Equivalencies, tree carbon sequestration (~21.77 kg CO2/tree/year), and home appliances"
+      },
+      {
+        "name": "The Shift Project & IEA",
+        "report": "Climate Impact of Video Streaming & Digital Technologies (2021-2023 update)",
+        "scope": "Data transmission networks, cloud data centers, and user device energy consumption"
+      }
+    ]
+  },
+  "benchmarks": {
+    "indiaAverageAnnualKg": 1950,
+    "globalAverageAnnualKg": 4700,
+    "parisTargetAnnualKg": 2100,
+    "usAverageAnnualKg": 14900,
+    "ukAverageAnnualKg": 6500,
+    "euAverageAnnualKg": 6800
+  },
+  "regions": {
+    "IN": {
+      "name": "India",
+      "currency": "INR",
+      "currencySymbol": "₹",
+      "avgElectricityCostPerKwh": 7.5,
+      "gridEmissionFactorKgPerKwh": 0.716,
+      "source": "CEA CO2 Baseline Database v19 (0.716 kg CO2e/kWh)"
+    },
+    "GLOBAL": {
+      "name": "Global Average",
+      "currency": "USD",
+      "currencySymbol": "$",
+      "avgElectricityCostPerKwh": 0.15,
+      "gridEmissionFactorKgPerKwh": 0.440,
+      "source": "IEA Global Electricity Review"
+    },
+    "US": {
+      "name": "United States",
+      "currency": "USD",
+      "currencySymbol": "$",
+      "avgElectricityCostPerKwh": 0.16,
+      "gridEmissionFactorKgPerKwh": 0.386,
+      "source": "US EPA eGRID2022 National Average"
+    },
+    "UK": {
+      "name": "United Kingdom",
+      "currency": "GBP",
+      "currencySymbol": "£",
+      "avgElectricityCostPerKwh": 0.28,
+      "gridEmissionFactorKgPerKwh": 0.207,
+      "source": "UK DEFRA 2023 Grid Mix"
+    },
+    "EU": {
+      "name": "European Union",
+      "currency": "EUR",
+      "currencySymbol": "€",
+      "avgElectricityCostPerKwh": 0.24,
+      "gridEmissionFactorKgPerKwh": 0.230,
+      "source": "European Environment Agency (EEA)"
+    }
+  },
+  "categories": {
+    "transport": {
+      "title": "Transport & Mobility",
+      "description": "Daily commutes, public transport, and travel",
+      "modes": {
+        "walk": {
+          "label": "Walking",
+          "factorKgPerKm": 0.0,
+          "source": "Zero direct tailpipe emissions"
+        },
+        "cycle": {
+          "label": "Bicycle",
+          "factorKgPerKm": 0.0,
+          "source": "Zero direct tailpipe emissions"
+        },
+        "twoWheeler": {
+          "label": "Motorbike / Scooter (Petrol)",
+          "factorKgPerKm": 0.045,
+          "source": "ARAI / DEFRA small motorcycle standard"
+        },
+        "electricTwoWheeler": {
+          "label": "Electric Two-Wheeler (EV)",
+          "factorKgPerKm": 0.015,
+          "source": "Life-cycle battery + regional grid charge"
+        },
+        "autoRickshaw": {
+          "label": "Auto-Rickshaw (CNG/Petrol)",
+          "factorKgPerKm": 0.065,
+          "source": "TERI / Centre for Science and Environment (CSE India)"
+        },
+        "carPetrol": {
+          "label": "Car (Petrol)",
+          "factorKgPerKm": 0.170,
+          "source": "DEFRA medium petrol car, 2023"
+        },
+        "carDiesel": {
+          "label": "Car (Diesel)",
+          "factorKgPerKm": 0.165,
+          "source": "DEFRA medium diesel car, 2023"
+        },
+        "carCNG": {
+          "label": "Car (CNG)",
+          "factorKgPerKm": 0.125,
+          "source": "CSE India & DEFRA CNG light passenger vehicle"
+        },
+        "carEV": {
+          "label": "Electric Car (EV)",
+          "factorKgPerKm": 0.053,
+          "source": "Average EV efficiency 0.18 kWh/km x grid intensity"
+        },
+        "bus": {
+          "label": "Public Bus",
+          "factorKgPerKm": 0.038,
+          "source": "DEFRA local bus per passenger-km"
+        },
+        "metroTrain": {
+          "label": "Metro / Local Train",
+          "factorKgPerKm": 0.028,
+          "source": "Delhi Metro Rail Corp (DMRC) / Indian Railways electric passenger-km"
+        },
+        "flightDomestic": {
+          "label": "Domestic Flights (<1000 km)",
+          "factorKgPerKm": 0.245,
+          "source": "DEFRA domestic flight including radiative forcing (RF)"
+        },
+        "flightInternational": {
+          "label": "International Flights (>1000 km)",
+          "factorKgPerKm": 0.195,
+          "source": "DEFRA long-haul flight including RF"
+        }
+      }
+    },
+    "home": {
+      "title": "Home Energy",
+      "description": "Electricity, cooking fuel, and home utility consumption",
+      "fuels": {
+        "electricity": {
+          "label": "Grid Electricity",
+          "factorKgPerKwh": "regional",
+          "source": "Country specific grid factor (e.g. India CEA 0.716 kg/kWh)"
+        },
+        "lpgCylinder": {
+          "label": "LPG Cylinder (14.2 kg)",
+          "factorKgPerCylinder": 42.5,
+          "source": "DEFRA LPG conversion factor (2.98 kg CO2e/kg LPG x 14.2 kg)"
+        },
+        "pngGas": {
+          "label": "Piped Natural Gas (PNG per SCM)",
+          "factorKgPerScm": 1.95,
+          "source": "Petroleum Planning & Analysis Cell (PPAC India) & DEFRA"
+        }
+      }
+    },
+    "food": {
+      "title": "Food & Diet",
+      "description": "Dietary choices, dairy consumption, and food waste",
+      "diets": {
+        "vegan": {
+          "label": "Plant-Based (Vegan)",
+          "factorKgPerDay": 2.89,
+          "source": "Scarborough et al., Nature Food & IPCC AR6"
+        },
+        "vegetarian": {
+          "label": "Vegetarian",
+          "factorKgPerDay": 3.81,
+          "source": "Scarborough et al., Nature Food"
+        },
+        "pescatarian": {
+          "label": "Pescatarian (Fish + Veg)",
+          "factorKgPerDay": 4.55,
+          "source": "Scarborough et al., Nature Food"
+        },
+        "lowMeat": {
+          "label": "Low Meat Eater (<50g/day)",
+          "factorKgPerDay": 5.37,
+          "source": "Oxford University dietary study"
+        },
+        "mediumMeat": {
+          "label": "Medium Meat (Poultry/Mutton)",
+          "factorKgPerDay": 6.88,
+          "source": "IPCC WG3 Chapter 5 / DEFRA Food"
+        },
+        "highRedMeat": {
+          "label": "High Red Meat (Daily Beef/Lamb)",
+          "factorKgPerDay": 9.20,
+          "source": "Poore & Nemecek, Science (2018)"
+        }
+      },
+      "extras": {
+        "dairyLitersPerWeek": {
+          "label": "Milk / Dairy (per liter)",
+          "factorKgPerLiter": 1.39,
+          "source": "FAO / IDF World Dairy Federation"
+        },
+        "foodWasteLevel": {
+          "none": { "label": "Almost Zero Waste", "multiplier": 0.95 },
+          "low": { "label": "Low (<10% discarded)", "multiplier": 1.0 },
+          "moderate": { "label": "Moderate (10-25% discarded)", "multiplier": 1.15 },
+          "high": { "label": "High (>25% discarded)", "multiplier": 1.30 }
+        }
+      }
+    },
+    "shopping": {
+      "title": "Shopping & Consumption",
+      "description": "Apparel, consumer electronics, and fast deliveries",
+      "items": {
+        "clothingItem": {
+          "label": "New Clothing Item",
+          "factorKgPerItem": 15.0,
+          "source": "WRAP & Ellen MacArthur Foundation fashion lifecycle benchmark"
+        },
+        "electronicsSmall": {
+          "label": "Small Electronics (Phone/Tablet)",
+          "factorKgPerItem": 45.0,
+          "source": "Apple Environmental Reports & Fraunhofer IZM"
+        },
+        "electronicsLarge": {
+          "label": "Large Electronics (Laptop/TV)",
+          "factorKgPerItem": 250.0,
+          "source": "Dell & HP Product Carbon Footprint disclosures"
+        },
+        "eCommerceDelivery": {
+          "label": "Online Parcel Delivery (e-Commerce)",
+          "factorKgPerPackage": 1.8,
+          "source": "World Economic Forum Future of Last-Mile Delivery report"
+        }
+      }
+    },
+    "waste": {
+      "title": "Waste & Circularity",
+      "description": "Municipal waste generation, recycling, and organic composting",
+      "intensity": {
+        "kgWastePerPersonPerDay": 0.55,
+        "baseFactorKgPerKgWaste": 0.48,
+        "source": "World Bank 'What a Waste 2.0' & IPCC Solid Waste Landfill Gas"
+      },
+      "recyclingRateMultipliers": {
+        "none": 1.0,
+        "some": 0.82,
+        "most": 0.60,
+        "all": 0.35
+      },
+      "compostingDiscountPct": 0.25
+    },
+    "digital": {
+      "title": "Digital Life & Cloud",
+      "description": "Video streaming, video calls, and AI/cloud computing",
+      "activities": {
+        "videoStreamingHours": {
+          "label": "Video Streaming (HD/4K, per hr)",
+          "factorKgPerHour": 0.036,
+          "source": "IEA Digital Economy / Carbon Trust 2021 update"
+        },
+        "videoCallHours": {
+          "label": "Video Conferencing (Zoom/Teams, per hr)",
+          "factorKgPerHour": 0.055,
+          "source": "Purdue University & MIT Environmental Research study"
+        },
+        "aiQueriesCount": {
+          "label": "Generative AI Queries (per 50 queries)",
+          "factorKgPer50Queries": 0.042,
+          "source": "de Vries (Joule 2023) & Luccioni et al. (HuggingFace 2023)"
+        },
+        "cloudStorageGigabytes": {
+          "label": "Active Cloud Storage (per 100 GB/yr)",
+          "factorKgPer100GBPerYear": 2.1,
+          "source": "Lancaster University Sustainable Cloud Computing Index"
+        }
+      }
+    }
+  },
+  "equivalents": {
+    "treeAbsorptionAnnualKg": 21.77,
+    "iceCarKmPerKg": 5.88,
+    "smartphoneChargesPerKg": 125,
+    "ledBulbHoursPerKg": 100
+  }
+}
