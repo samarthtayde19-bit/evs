@@ -182,6 +182,33 @@ export interface StoredFootprintRecord {
   totalAnnualKg: number;
   rating: EcoRating;
   region: RegionCode;
+  source?: 'bill' | 'manual' | 'csv';
+}
+
+export interface VerifiedDocumentRecord {
+  id: string;
+  fileName: string;
+  docType:
+    | 'Light Bill'
+    | 'Fuel & LPG Receipt'
+    | 'Swiggy / Food Delivery'
+    | 'Shopping / E-Commerce'
+    | 'Cab / Transit Receipt'
+    | 'Trustable Emission Report';
+  provider: string;
+  billingPeriod: string;
+  summary: string;
+  estimatedAnnualKg?: number;
+  trustBadge: 'Verified Utility' | 'OCR Scanned' | 'Multi-Month Audit' | 'Digital Receipt';
+  addedAt: string;
+}
+
+export interface AuditMetadata {
+  entityName: string;
+  dataSourceMode: 'manual' | 'bill' | 'hybrid';
+  verifiedSources: string[];
+  lastBillingPeriod?: string;
+  verifiedDocuments?: VerifiedDocumentRecord[];
 }
 
 export type QualityTier = 'high' | 'medium' | 'low' | 'lite';

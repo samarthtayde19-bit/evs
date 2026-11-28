@@ -12,6 +12,7 @@ import {
   Sparkles,
   Info,
   Zap,
+  UploadCloud,
 } from 'lucide-react';
 import {
   UserFootprintInputs,
@@ -34,6 +35,7 @@ interface CalculatorJourneyViewProps {
   qualityTier: QualityTier;
   initialMode?: 'full' | 'quick';
   onCompleteJourney: () => void;
+  onOpenBillUploader?: () => void;
 }
 
 export const CalculatorJourneyView: React.FC<CalculatorJourneyViewProps> = ({
@@ -44,6 +46,7 @@ export const CalculatorJourneyView: React.FC<CalculatorJourneyViewProps> = ({
   qualityTier,
   initialMode = 'full',
   onCompleteJourney,
+  onOpenBillUploader,
 }) => {
   const [journeyMode, setJourneyMode] = useState<'full' | 'quick'>(initialMode);
   const [activeStep, setActiveStep] = useState<number>(0);
@@ -329,6 +332,26 @@ export const CalculatorJourneyView: React.FC<CalculatorJourneyViewProps> = ({
               {/* Step 2: Home Energy Inputs */}
               {activeStep === 1 && (
                 <div className="space-y-6">
+                  {onOpenBillUploader && (
+                    <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-[#E8EFE6] border border-emerald-900/15">
+                      <div className="text-xs text-[#123C28]">
+                        <strong className="font-bold">Have an electricity or LPG bill?</strong>{' '}
+                        <span className="text-stone-600">Auto-extract kWh &amp; units privately in-browser.</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          sound.playClick();
+                          onOpenBillUploader();
+                        }}
+                        className="px-3.5 py-1.5 rounded-xl bg-[#123C28] hover:bg-emerald-900 text-white text-xs font-bold flex items-center gap-1.5 transition-colors"
+                      >
+                        <UploadCloud className="w-3.5 h-3.5 text-emerald-300" />
+                        <span>Upload Bill / Report</span>
+                      </button>
+                    </div>
+                  )}
+
                   {/* Mode Toggle: kWh vs Bill */}
                   <div className="flex items-center gap-3">
                     <span className="text-xs font-bold text-stone-700">Enter Electricity by:</span>

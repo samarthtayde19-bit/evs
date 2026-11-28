@@ -13,9 +13,13 @@ import {
   Info,
   Calendar,
   ExternalLink,
+  FileDown,
+  ShieldCheck,
+  Globe,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import {
+  AuditMetadata,
   FootprintResults,
   TimeOfDay,
   QualityTier,
@@ -23,7 +27,8 @@ import {
   UserFootprintInputs,
 } from '../../types';
 import { BiomeCanvas } from '../canvas/BiomeCanvas';
-import { generatePersonalizedTips } from '../../utils/calculator';
+import { computeOvershootMetrics, generatePersonalizedTips } from '../../utils/calculator';
+import { generateOfficialAuditPdf } from '../../utils/reportGenerator';
 import { sound } from '../../utils/sound';
 
 interface ResultsViewProps {
@@ -31,6 +36,8 @@ interface ResultsViewProps {
   userInputs: UserFootprintInputs;
   timeOfDay: TimeOfDay;
   qualityTier: QualityTier;
+  auditMeta: AuditMetadata;
+  setAuditMeta: React.Dispatch<React.SetStateAction<AuditMetadata>>;
   onOpenWhatIf: () => void;
   onExploreChallenges: () => void;
 }
@@ -40,6 +47,8 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
   userInputs,
   timeOfDay,
   qualityTier,
+  auditMeta,
+  setAuditMeta,
   onOpenWhatIf,
   onExploreChallenges,
 }) => {
@@ -49,6 +58,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
   const [results3DMode, setResults3DMode] = useState<'trophy' | 'island'>('trophy');
 
   const tips = generatePersonalizedTips(userInputs, results);
+  const { overshootDate, earthsRequired } = computeOvershootMetrics(results.totalAnnualKg);
 
   // Trigger celebration confetti on mount if healthy/guardian
   useEffect(() => {
@@ -154,8 +164,19 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
           </p>
         </div>
 
-        {/* Action Buttons: Save & Share */}
-        <div className="flex items-center gap-3">
+        {/* Action Buttons: Download Official PDF, Save & Share */}
+        <div className="flex flex-wrap items-center justify-center md:justify-end gap-3">
+          <button
+            onClick={() => {
+              sound.playHealingChime();
+              generateOfficialAuditPdf(userInputs, results, auditMeta);
+            }}
+            className="px-4 py-2.5 rounded-2xl text-xs font-bold bg-[#123C28] hover:bg-emerald-900 text-white shadow-md flex items-center gap-2 transition-all"
+          >
+            <FileDown className="w-4 h-4 text-emerald-300" />
+            <span>Download Official Audit Report (PDF)</span>
+          </button>
+
           <button
             onClick={handleSaveToHistory}
             disabled={hasSaved}
@@ -176,6 +197,48 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
             <Share2 className="w-4 h-4 text-emerald-300" />
             <span>{copiedShare ? 'Link Copied! ✓' : 'Share Results'}</span>
           </button>
+        </div>
+      </div>
+
+      {/* Audit Metadata, Overshoot Date & Earths Required Bar */}
+      <div className="glass-panel p-5 rounded-3xl grid grid-cols-1 md:grid-cols-12 gap-4 items-center border border-emerald-950/10">
+        <div className="md:col-span-5 flex flex-col sm:flex-row sm:items-center gap-2.5">
+          <label className="text-xs font-bold text-[#123C28] whitespace-nowrap">
+            Report Name:
+          </label>
+          <input
+            type="text"
+            value={auditMeta.entityName}
+            onChange={(e) =>
+              setAuditMeta((prev) => ({ ...prev, entityName: e.target.value }))
+            }
+            placeholder="Optional User / Household Name"
+            className="flex-1 px-3 py-1.5 rounded-xl bg-white border border-stone-200 text-xs font-semibold text-stone-800 focus:outline-none focus:border-[#123C28]"
+          />
+        </div>
+
+        <div className="md:col-span-3 flex items-center gap-2 text-xs">
+          <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0" />
+          <span className="font-semibold text-stone-700">
+            {auditMeta.dataSourceMode === 'bill'
+              ? 'Verified Utility Bills'
+              : auditMeta.dataSourceMode === 'hybrid'
+              ? 'Hybrid (Bills + Estimates)'
+              : 'Self-Reported Estimates'}
+          </span>
+        </div>
+
+        <div className="md:col-span-2 text-xs">
+          <span className="text-stone-500 block text-[10px] font-bold uppercase">Overshoot Date</span>
+          <span className="font-bold text-amber-800">{overshootDate}</span>
+        </div>
+
+        <div className="md:col-span-2 text-xs flex items-center gap-1.5">
+          <Globe className="w-4 h-4 text-emerald-700" />
+          <div>
+            <span className="text-stone-500 block text-[10px] font-bold uppercase">Earths Required</span>
+            <span className="font-bold text-[#123C28]">{earthsRequired.toFixed(2)} Earths</span>
+          </div>
         </div>
       </div>
 

@@ -5,26 +5,29 @@ import { HeroView } from './components/views/HeroView';
 import { CalculatorJourneyView } from './components/views/CalculatorJourneyView';
 import { ResultsView } from './components/views/ResultsView';
 import { WhatIfLabView } from './components/views/WhatIfLabView';
+import { DashboardView } from './components/views/DashboardView';
 import { ChallengesView } from './components/views/ChallengesView';
 import { MethodologyView } from './components/views/MethodologyView';
 import { EcoBot } from './components/chat/EcoBot';
+import { BillReportUploader, BillApplyPayload } from './components/upload/BillReportUploader';
 import {
   UserFootprintInputs,
   RegionCode,
   TimeOfDay,
   QualityTier,
+  AuditMetadata,
 } from './types';
 import {
   defaultUserInputs,
   calculateCarbonFootprint,
   quickEstimateProfiles,
 } from './utils/calculator';
+import { generateOfficialAuditPdf } from './utils/reportGenerator';
 import { sound } from './utils/sound';
 
 export function App() {
   const [activeView, setActiveView] = useState<string>('hero');
   const [inputs, setInputs] = useState<UserFootprintInputs>(() => {
-    // Attempt to restore saved inputs from localStorage
     try {
       const saved = localStorage.getItem('earthpulse_user_inputs');
       if (saved) return JSON.parse(saved);
@@ -34,6 +37,30 @@ export function App() {
     return defaultUserInputs;
   });
 
+  const [auditMeta, setAuditMeta] = useState<AuditMetadata>(() => {
+    try {
+      const savedDocs = localStorage.getItem('earthpulse_verified_docs');
+      if (savedDocs) {
+        const docs = JSON.parse(savedDocs);
+        return {
+          entityName: 'Personal Household',
+          dataSourceMode: docs.length > 0 ? 'hybrid' : 'manual',
+          verifiedSources: docs.map((d: { provider: string }) => d.provider),
+          verifiedDocuments: docs,
+        };
+      }
+    } catch {
+      // safe fallback
+    }
+    return {
+      entityName: 'Personal Household',
+      dataSourceMode: 'manual',
+      verifiedSources: [],
+      verifiedDocuments: [],
+    };
+  });
+
+  const [billModalOpen, setBillModalOpen] = useState<boolean>(false);
   const [timeOfDay, setTimeOfDay] = useState<TimeOfDay>('day');
   const [qualityTier, setQualityTier] = useState<QualityTier>('high');
   const [soundMuted, setSoundMuted] = useState<boolean>(true);
@@ -73,13 +100,51 @@ export function App() {
       setInputs((prev) => ({
         ...prev,
         ...preset,
-        region: prev.region, // retain chosen country
+        region: prev.region,
       }));
     }
   };
 
   const handleRegionChange = (newRegion: RegionCode) => {
     setInputs((prev) => ({ ...prev, region: newRegion }));
+  };
+
+  const handleApplyBill = (payload: BillApplyPayload) => {
+    setInputs((prev) => ({
+      ...prev,
+      region: payload.region ?? prev.region,
+      timeframe: 'weekly',
+      home: {
+        ...prev.home,
+        electricityMode: 'kwh',
+        electricityKwh: payload.electricityKwh ?? prev.home.electricityKwh,
+        electricityBill: payload.electricityBill ?? prev.home.electricityBill,
+        lpgCylindersPerMonth: payload.lpgCylindersPerMonth ?? prev.home.lpgCylindersPerMonth,
+        pngGasScm: payload.pngGasScm ?? prev.home.pngGasScm,
+      },
+      transport: {
+        ...prev.transport,
+        carPetrolKm: payload.petrolCarKmWeekly ?? prev.transport.carPetrolKm,
+        carDieselKm: payload.dieselCarKmWeekly ?? prev.transport.carDieselKm,
+        flightDomesticKm: payload.flightDomesticKm ?? prev.transport.flightDomesticKm,
+      },
+    }));
+
+    setAuditMeta((prev) => {
+      const nextDocs = [payload.verifiedDoc, ...(prev.verifiedDocuments || [])].slice(0, 12);
+      try {
+        localStorage.setItem('earthpulse_verified_docs', JSON.stringify(nextDocs));
+      } catch {
+        // safe fallback
+      }
+      return {
+        ...prev,
+        dataSourceMode: 'hybrid',
+        verifiedSources: Array.from(new Set([payload.providerLabel, ...prev.verifiedSources])),
+        lastBillingPeriod: payload.billingPeriod ?? prev.lastBillingPeriod,
+        verifiedDocuments: nextDocs,
+      };
+    });
   };
 
   return (
@@ -110,6 +175,7 @@ export function App() {
         totalAnnualKg={results.totalAnnualKg}
         chatOpen={chatOpen}
         onToggleChat={() => setChatOpen((v) => !v)}
+        onDownloadAuditPdf={() => generateOfficialAuditPdf(inputs, results, auditMeta)}
       />
 
       {/* Main Dynamic View Stage */}
@@ -126,6 +192,7 @@ export function App() {
               setActiveView('whatif');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
+            onOpenBillUploader={() => setBillModalOpen(true)}
             userInputs={inputs}
           />
         )}
@@ -138,6 +205,7 @@ export function App() {
             timeOfDay={timeOfDay}
             qualityTier={qualityTier}
             initialMode={journeyInitialMode}
+            onOpenBillUploader={() => setBillModalOpen(true)}
             onCompleteJourney={() => {
               setActiveView('results');
               window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -151,6 +219,8 @@ export function App() {
             userInputs={inputs}
             timeOfDay={timeOfDay}
             qualityTier={qualityTier}
+            auditMeta={auditMeta}
+            setAuditMeta={setAuditMeta}
             onOpenWhatIf={() => {
               sound.playClick();
               setActiveView('whatif');
@@ -173,13 +243,18 @@ export function App() {
           />
         )}
 
-        {activeView === 'challenges' && (
-          <ChallengesView />
+        {activeView === 'dashboard' && (
+          <DashboardView
+            inputs={inputs}
+            results={results}
+            auditMeta={auditMeta}
+            onApplyBill={handleApplyBill}
+          />
         )}
 
-        {activeView === 'methodology' && (
-          <MethodologyView />
-        )}
+        {activeView === 'challenges' && <ChallengesView />}
+
+        {activeView === 'methodology' && <MethodologyView />}
       </main>
 
       {/* Persistent Footer */}
@@ -190,6 +265,16 @@ export function App() {
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
       />
+
+      {/* Smart Utility Bill & Report Uploader Modal */}
+      {billModalOpen && (
+        <BillReportUploader
+          isModal
+          region={inputs.region}
+          onApplyToBiome={handleApplyBill}
+          onClose={() => setBillModalOpen(false)}
+        />
+      )}
 
       {/* Global AI EcoBot Chatbot */}
       <EcoBot
@@ -203,4 +288,3 @@ export function App() {
 }
 
 export default App;
-

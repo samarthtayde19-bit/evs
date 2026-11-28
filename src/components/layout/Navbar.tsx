@@ -14,6 +14,8 @@ import {
   BookOpen,
   Cpu,
   Bot,
+  LayoutDashboard,
+  FileDown,
 } from 'lucide-react';
 import { RegionCode, TimeOfDay, QualityTier } from '../../types';
 import { sound } from '../../utils/sound';
@@ -32,6 +34,7 @@ interface NavbarProps {
   totalAnnualKg: number;
   chatOpen: boolean;
   onToggleChat: () => void;
+  onDownloadAuditPdf: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -48,6 +51,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   totalAnnualKg,
   chatOpen,
   onToggleChat,
+  onDownloadAuditPdf,
 }) => {
   const toggleSound = () => {
     const next = !soundMuted;
@@ -60,8 +64,9 @@ export const Navbar: React.FC<NavbarProps> = ({
     { id: 'calculator', label: 'Journey', icon: Compass },
     { id: 'results', label: 'Report Card', icon: BarChart3 },
     { id: 'whatif', label: 'What-If Lab', icon: FlaskConical },
+    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'challenges', label: 'Challenges', icon: Award },
-    { id: 'methodology', label: 'Science & About', icon: BookOpen },
+    { id: 'methodology', label: 'Science', icon: BookOpen },
   ];
 
   return (
@@ -125,6 +130,19 @@ export const Navbar: React.FC<NavbarProps> = ({
             <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse" />
             <span>{(totalAnnualKg / 1000).toFixed(2)} t CO₂e/yr</span>
           </div>
+
+          {/* Official PDF Report Quick Button */}
+          <button
+            onClick={() => {
+              sound.playHealingChime();
+              onDownloadAuditPdf();
+            }}
+            title="Download Official Audit Report (PDF)"
+            className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#123C28] hover:bg-emerald-900 text-white text-xs font-bold shadow-sm transition-colors"
+          >
+            <FileDown className="w-3.5 h-3.5 text-emerald-300" />
+            <span>Audit PDF</span>
+          </button>
 
           {/* Region Selector */}
           <div className="relative">

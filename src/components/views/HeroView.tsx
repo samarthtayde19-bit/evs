@@ -11,6 +11,7 @@ import {
   Sparkles,
   Globe,
   Layers,
+  UploadCloud,
 } from 'lucide-react';
 import { BiomeCanvas } from '../canvas/BiomeCanvas';
 import {
@@ -28,6 +29,7 @@ interface HeroViewProps {
   onStartJourney: (mode: 'full' | 'quick') => void;
   onSelectPreset: (presetKey: 'ecoChampion' | 'averageUrban' | 'highCommuter') => void;
   onOpenWhatIf: () => void;
+  onOpenBillUploader: () => void;
   userInputs: UserFootprintInputs;
 }
 
@@ -38,6 +40,7 @@ export const HeroView: React.FC<HeroViewProps> = ({
   onStartJourney,
   onSelectPreset,
   onOpenWhatIf,
+  onOpenBillUploader,
 }) => {
   const [hero3DMode, setHero3DMode] = useState<'globe' | 'island'>('globe');
 
@@ -129,6 +132,17 @@ export const HeroView: React.FC<HeroViewProps> = ({
             >
               <Zap className="w-4 h-4 text-amber-500 fill-amber-500" />
               <span>Quick 60-Sec Estimate</span>
+            </button>
+
+            <button
+              onClick={() => {
+                sound.playClick();
+                onOpenBillUploader();
+              }}
+              className="px-5 py-3.5 rounded-2xl bg-[#E8EFE6] hover:bg-emerald-200/80 text-[#123C28] font-bold text-sm sm:text-base border border-emerald-900/20 shadow-sm hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2"
+            >
+              <UploadCloud className="w-4 h-4 text-emerald-700" />
+              <span>Upload Bill / Report</span>
             </button>
           </div>
 

@@ -176,6 +176,34 @@ console.log(`  High Commuter Output: ${resHigh.totalAnnualKg} kg CO2e/yr (${(res
 assert(resHigh.totalAnnualKg > 7000, 'High commuter footprint exceeds 7,000 kg CO2e threshold');
 assert(resHigh.rating === 'Heavy' || resHigh.rating === 'Extreme', 'High commuter receives "Heavy" or "Extreme" rating');
 
+// Test 5: Utility Bill & Receipt Parser Verification
+console.log('\n--- Test Suite 5: Utility Bill & Receipt Extraction ---');
+function extractBillSample(rawText) {
+  const cleanText = rawText.replace(/\r/g, ' ').replace(/\s+/g, ' ').trim();
+  const kvahMatch = cleanText.match(/(\d+(?:[.,]\d+)?)\s*kVAh\b/i);
+  const kwhLabeledMatch = cleanText.match(
+    /(?:active\s+energy|units\s+consumed|energy\s+consumed|total\s+kwh|billed\s+units|consumption)\s*[:\-]?\s*(\d+(?:[.,]\d+)?)\s*(?:kwh|units)?/i
+  );
+  const petrolMatch = cleanText.match(/petrol[^0-9]{0,25}(\d+(?:[.,]\d+)?)\s*(?:l|ltr|ltrs|liter|liters|gal|gallons)\b/i);
+  const lpgMatch = cleanText.match(/(?:lpg|indane|bharatgas|hp\s*gas)[^0-9]{0,30}14\.2\s*kg/i);
+  const pngMatch = cleanText.match(/(\d+(?:[.,]\d+)?)\s*SCM\b/i);
+  return {
+    provider: /MSEDCL/i.test(cleanText) ? 'MSEDCL' : null,
+    kvah: kvahMatch ? parseFloat(kvahMatch[1]) : null,
+    kwh: kwhLabeledMatch ? parseFloat(kwhLabeledMatch[1]) : null,
+    petrolL: petrolMatch ? parseFloat(petrolMatch[1]) : null,
+    hasLpg142: Boolean(lpgMatch),
+    pngScm: pngMatch ? parseFloat(pngMatch[1]) : null,
+  };
+}
+
+const sampleBill = 'MSEDCL MAHAVITARAN | Billing Period: Oct 2026 | Apparent Energy: 295 kVAh | Active Energy Consumed: 265 kWh | Petrol 42.5 Liters | Indane 14.2 kg LPG | 18 SCM';
+const parsedSample = extractBillSample(sampleBill);
+assert(parsedSample.provider === 'MSEDCL', 'Detects MSEDCL utility provider');
+assert(parsedSample.kwh === 265 && parsedSample.kvah === 295, 'Distinguishes active 265 kWh from apparent 295 kVAh');
+assert(parsedSample.petrolL === 42.5, 'Extracts 42.5 Liters petrol volume');
+assert(parsedSample.hasLpg142 === true && parsedSample.pngScm === 18, 'Extracts 14.2 kg LPG cylinder and 18 SCM PNG gas');
+
 console.log(`\n========================================`);
 console.log(`🎉 TEST RESULTS: ${passedTests}/${totalTests} Tests Passed successfully!`);
 console.log(`========================================\n`);

@@ -629,3 +629,21 @@ export function generatePersonalizedTips(inputs: UserFootprintInputs, results: F
 
   return tips.sort((a, b) => b.potentialAnnualSavingKg - a.potentialAnnualSavingKg);
 }
+
+/**
+ * Computes Personal Earth Overshoot Date and Earths Required against the 2,100 kg Paris target.
+ */
+export function computeOvershootMetrics(totalAnnualKg: number): {
+  overshootDate: string;
+  earthsRequired: number;
+} {
+  const parisBudgetKg = 2100;
+  const earthsRequired = Math.max(0.1, Math.round((totalAnnualKg / parisBudgetKg) * 100) / 100);
+  if (totalAnnualKg <= parisBudgetKg) {
+    return { overshootDate: 'No Overshoot (Within Paris 1.5°C Budget)', earthsRequired };
+  }
+  const dayOfYear = Math.max(1, Math.min(365, Math.round((parisBudgetKg / totalAnnualKg) * 365)));
+  const d = new Date(2026, 0, dayOfYear);
+  const overshootDate = d.toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+  return { overshootDate, earthsRequired };
+}
